@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { Deck, Word } from '@/types';
-import { ChevronLeft, Star } from 'lucide-react-native';
+import { ChevronLeft, List, Star } from 'lucide-react-native';
 import * as React from 'react';
 import { memo, useCallback, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
@@ -155,6 +155,7 @@ export default function WordListScreen({
             </Text>
             {onShowAll ? (
               <Button className="mt-2" onPress={onShowAll}>
+                <Icon as={List} size={16} ></Icon>
                 <Text>Всички думи</Text>
               </Button>
             ) : null}
