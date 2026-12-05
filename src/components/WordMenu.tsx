@@ -1,19 +1,39 @@
-import React from 'react';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
+import type { Word } from '@/types';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import {colors} from '../theme';
+import { Copy, Star, StarOff } from 'lucide-react-native';
+import { View } from 'react-native';
+
+export type MenuTarget = {
+  word: Word;
+  text: string; // the text shown and copied
+};
 
 type Props = {
-  text: string | null; // the word to show; null hides the menu
+  target: MenuTarget | null; // null hides the menu
   isHard: boolean;
   onToggleHard: () => void;
   onClose: () => void;
 };
 
-// Menu shown on long press of a word card.
-export default function WordMenu({text, isHard, onToggleHard, onClose}: Props) {
+// Menu shown on long press of a word.
+export default function WordMenu({
+  target,
+  isHard,
+  onToggleHard,
+  onClose,
+}: Props) {
   const copy = () => {
-    Clipboard.setString(text ?? '');
+    Clipboard.setString(target?.text ?? '');
     onClose();
   };
 
@@ -22,84 +42,30 @@ export default function WordMenu({text, isHard, onToggleHard, onClose}: Props) {
     onClose();
   };
 
+  // The other side of the word, shown under the title.
+  const other =
+    target && target.text === target.word.main
+      ? target.word.translation
+      : target?.word.main;
+
   return (
-    <Modal
-      animationType="fade"
-      transparent
-      visible={text !== null}
-      onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <View style={styles.box}>
-          <Text style={styles.word}>{text}</Text>
-          <Pressable
-            style={[styles.button, styles.buttonFilled]}
-            onPress={copy}>
-            <Text style={styles.buttonTextFilled}>Копиране</Text>
-          </Pressable>
-          <Pressable
-            style={[styles.button, styles.buttonFilled]}
-            onPress={toggleHard}>
-            <Text style={styles.buttonTextFilled}>
-              {isHard
-                ? 'Премахване от "Трудни думи"'
-                : 'Добавяне към "Трудни думи"'}
-            </Text>
-          </Pressable>
-          <Pressable
-            style={[styles.button, styles.buttonOutline]}
-            onPress={onClose}>
-            <Text style={styles.buttonTextOutline}>Отказ</Text>
-          </Pressable>
+    <Dialog open={target !== null} onOpenChange={open => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="pr-6 text-2xl">{target?.text}</DialogTitle>
+          {other ? <DialogDescription>{other}</DialogDescription> : null}
+        </DialogHeader>
+        <View className="gap-2">
+          <Button variant="outline" onPress={copy}>
+            <Icon as={Copy} size={16} />
+            <Text>Копиране</Text>
+          </Button>
+          <Button onPress={toggleHard}>
+            <Icon as={isHard ? StarOff : Star} size={16} />
+            <Text>{isHard ? 'Махни от трудни думи' : 'Добави към трудни думи'}</Text>
+          </Button>
         </View>
-      </Pressable>
-    </Modal>
+      </DialogContent>
+    </Dialog>
   );
 }
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  box: {
-    width: '80%',
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    padding: 24,
-    alignItems: 'stretch',
-    elevation: 5,
-  },
-  word: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: 'black',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  button: {
-    borderRadius: 8,
-    padding: 10,
-    marginVertical: 5,
-  },
-  buttonFilled: {
-    backgroundColor: '#4076ff',
-  },
-  buttonOutline: {
-    borderWidth: 2,
-    borderColor: '#4076ff',
-  },
-  buttonTextFilled: {
-    color: colors.white,
-    fontSize: 17,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  buttonTextOutline: {
-    color: 'black',
-    fontSize: 17,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-});

@@ -1,19 +1,28 @@
-import React, {useEffect, useState} from 'react';
-import {BackHandler, StatusBar, StyleSheet} from 'react-native';
+import Header from '@/components/Header';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
+import CardsScreen from '@/screens/CardsScreen';
+import SetupScreen from '@/screens/SetupScreen';
+import WordListScreen from '@/screens/WordListScreen';
+import type { Deck, Word } from '@/types';
+import { PortalHost } from '@rn-primitives/portal';
+import { FileUp, Moon, Star, Sun } from 'lucide-react-native';
+import { useColorScheme } from 'nativewind';
+import { useEffect, useState } from 'react';
+import { BackHandler, StatusBar, StyleSheet, View } from 'react-native';
 import {
   SafeAreaProvider,
   SafeAreaView,
 } from 'react-native-safe-area-context';
-import AppButton from './components/AppButton';
-import CardsScreen from './screens/CardsScreen';
-import SetupScreen from './screens/SetupScreen';
-import WordListScreen from './screens/WordListScreen';
-import {colors} from './theme';
-import {Deck, Word} from './types';
 
 type Page = 'setup' | 'list' | 'cards';
 
+const countWords = (n: number) => `${n} ${n === 1 ? 'дума' : 'думи'}`;
+
 export default function App() {
+  const { colorScheme, toggleColorScheme } = useColorScheme();
   const [deck, setDeck] = useState<Deck | null>(null);
   const [hardWords, setHardWords] = useState<Word[]>([]);
   const [page, setPage] = useState<Page>('setup');
@@ -75,15 +84,15 @@ export default function App() {
     const words = hardMode ? hardWords : deck.words;
     const selected = hardMode ? selectedHard : selectedAll;
     const setSelected = hardMode ? setSelectedHard : setSelectedAll;
-    const color = hardMode ? colors.hard : colors.primary;
+    const title = hardMode ? 'Трудни думи' : 'Всички думи';
 
     if (page === 'cards') {
       return (
         <CardsScreen
+          title={title}
           deck={deck}
           words={words}
           index={selected}
-          color={color}
           onIndexChange={setSelected}
           isHard={isHard}
           onToggleHard={toggleHard}
@@ -94,54 +103,69 @@ export default function App() {
 
     return (
       <WordListScreen
-        title={
-          hardMode
-            ? `Трудни думи (${hardWords.length})`
-            : `Всички думи (${deck.words.length})`
+        header={
+          <Header
+            title={title}
+            subtitle={countWords(words.length)}
+            onBack={hardMode ? goBack : undefined}
+            right={
+              hardMode ? null : (
+                <Button variant="ghost" size="icon" onPress={toggleColorScheme}>
+                  <Icon as={colorScheme === 'dark' ? Sun : Moon} size={18} />
+                </Button>
+              )
+            }
+          />
+        }
+        footer={
+          hardMode ? null : (
+            <>
+              <Button
+                variant="outline"
+                className="flex-1"
+                onPress={() => setPage('setup')}>
+                <Icon as={FileUp} size={16} />
+                <Text>Нов файл</Text>
+              </Button>
+              <Button className="flex-1" onPress={() => setHardMode(true)}>
+                <Icon as={Star} size={16} />
+                <Text>Трудни</Text>
+                <Badge variant="secondary" className="px-1.5 py-0">
+                  <Text>{hardWords.length}</Text>
+                </Badge>
+              </Button>
+            </>
+          )
         }
         deck={deck}
         words={words}
         selectedIndex={selected}
-        color={color}
+        emptyText="Няма трудни думи. Задръжте върху дума, за да я добавите."
+        onShowAll={hardMode ? () => setHardMode(false) : undefined}
+        showStars={!hardMode}
         onOpen={index => {
           setSelected(index);
           setPage('cards');
         }}
-        footer={
-          hardMode ? (
-            <AppButton title="Назад" color={colors.hard} onPress={goBack} />
-          ) : (
-            <>
-              <AppButton
-                title="Нов файл"
-                color={colors.disabled}
-                onPress={() => setPage('setup')}
-              />
-              <AppButton
-                title={`Трудни думи (${hardWords.length})`}
-                color={colors.hard}
-                onPress={() => setHardMode(true)}
-              />
-            </>
-          )
-        }
+        isHard={isHard}
+        onToggleHard={toggleHard}
       />
     );
   };
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.app}>
-        <StatusBar barStyle="dark-content" />
-        {renderPage()}
-      </SafeAreaView>
+      <View className="bg-background flex-1">
+        <StatusBar
+          barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'}
+        />
+        <SafeAreaView style={styles.fill}>{renderPage()}</SafeAreaView>
+        <PortalHost />
+      </View>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  app: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
+  fill: { flex: 1 },
 });

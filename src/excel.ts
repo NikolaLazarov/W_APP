@@ -14,14 +14,20 @@ export type Columns = {
   translation: number;
 };
 
+export type PickedFile = {
+  name: string;
+  workbook: XLSX.WorkBook;
+};
+
 // Opens the file picker and reads the chosen Excel file.
 // Returns null when the user cancels.
-export async function pickWorkbook(): Promise<XLSX.WorkBook | null> {
+export async function pickWorkbook(): Promise<PickedFile | null> {
   try {
     const [file] = await pick();
+    const name = file.name ?? 'words.xlsx';
     // Copy the picked file into the app's cache, so it can be read.
     const [copy] = await keepLocalCopy({
-      files: [{ uri: file.uri, fileName: file.name ?? 'words.xlsx' }],
+      files: [{ uri: file.uri, fileName: name }],
       destination: 'cachesDirectory',
     });
     if (copy.status !== 'success') {
@@ -29,7 +35,7 @@ export async function pickWorkbook(): Promise<XLSX.WorkBook | null> {
     }
     const path = decodeURIComponent(copy.localUri.replace('file://', ''));
     const base64 = await readFile(path, 'base64');
-    return XLSX.read(base64, { type: 'base64' });
+    return { name, workbook: XLSX.read(base64, { type: 'base64' }) };
   } catch (err) {
     if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
       return null;
