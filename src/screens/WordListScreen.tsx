@@ -1,7 +1,9 @@
 import React from 'react';
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {colors} from '../theme';
-import {Deck, Word} from '../types';
+import { useState } from 'react';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { colors } from '../theme';
+import { Deck, Word } from '../types';
+import WordMenu from '../components/WordMenu';
 
 const ROW_HEIGHT = 50;
 
@@ -12,6 +14,8 @@ type Props = {
   selectedIndex: number;
   color: string; // color of the selected row
   onOpen: (index: number) => void;
+  isHard: (word: Word) => boolean;
+  onToggleHard: (word: Word) => void;
   footer: React.ReactNode;
 };
 
@@ -23,9 +27,13 @@ export default function WordListScreen({
   selectedIndex,
   color,
   onOpen,
+  isHard,
+  onToggleHard,
   footer,
 }: Props) {
   const hasTranscription = deck.transcriptionLabel !== null;
+  const [menu, setMenu] = useState<{ word: Word; text: string } | null>(null);
+
 
   return (
     <View style={styles.screen}>
@@ -58,12 +66,12 @@ export default function WordListScreen({
           index,
         })}
         ListEmptyComponent={<Text style={styles.empty}>Няма думи</Text>}
-        renderItem={({item, index}) => {
+        renderItem={({ item, index }) => {
           const isSelected = index === selectedIndex;
           const textStyle = [styles.cell, isSelected && styles.selectedText];
           return (
             <TouchableOpacity
-              style={[styles.row, isSelected && {backgroundColor: color}]}
+              style={[styles.row, isSelected && { backgroundColor: color }]}
               onPress={() => onOpen(index)}>
               <Text style={[styles.number, isSelected && styles.selectedText]}>
                 {index + 1}
@@ -83,7 +91,12 @@ export default function WordListScreen({
           );
         }}
       />
-
+      <WordMenu
+        text={menu?.text ?? null}
+        isHard={menu ? isHard(menu.word) : false}
+        onToggleHard={() => menu && onToggleHard(menu.word)}
+        onClose={() => setMenu(null)}
+      />
       <View style={styles.footer}>{footer}</View>
     </View>
   );
