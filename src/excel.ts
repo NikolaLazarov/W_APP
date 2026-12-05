@@ -3,6 +3,7 @@ import {
   isErrorWithCode,
   keepLocalCopy,
   pick,
+  types,
 } from '@react-native-documents/picker';
 import { readFile } from '@dr.pogodin/react-native-fs';
 import * as XLSX from 'xlsx';
@@ -23,7 +24,8 @@ export type PickedFile = {
 // Returns null when the user cancels.
 export async function pickWorkbook(): Promise<PickedFile | null> {
   try {
-    const [file] = await pick();
+    // Show only Excel files (.xlsx and the older .xls)
+    const [file] = await pick({ type: [types.xlsx, types.xls] });
     const name = file.name ?? 'words.xlsx';
     // Copy the picked file into the app's cache, so it can be read.
     const [copy] = await keepLocalCopy({
