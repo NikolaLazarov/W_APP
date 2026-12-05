@@ -88,8 +88,8 @@ export default function SetupScreen({ onDone, onCancel }: Props) {
   return (
     <View className="flex-1">
       <Header
-        title="Нов речник"
-        subtitle="Заредете думи от Excel файл"
+        title="WAPP"
+        
         onBack={onCancel}
       />
 
